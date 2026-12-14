@@ -135,6 +135,12 @@ table.tab{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}
         <div><label class="field" for="pin1">PIN novo</label><input type="password" id="pin1" inputmode="numeric" autocomplete="new-password" maxlength="6"></div>
         <div><label class="field" for="pin2">Repete o PIN</label><input type="password" id="pin2" inputmode="numeric" autocomplete="new-password" maxlength="6"></div>
       </div>
+      <h3 style="margin-top:18px">Email para recuperar o PIN <span class="opc">(opcional)</span></h3>
+      <p class="hint" id="email-txt"></p>
+      <div class="two">
+        <div><label class="field" for="email1">Email</label><input type="email" id="email1" autocomplete="email" maxlength="120" placeholder="Ex. nome@gmail.com"></div>
+        <div><label class="field" for="email2">Repete o email</label><input type="email" id="email2" autocomplete="off" maxlength="120"></div>
+      </div>
       <div class="row-actions"><button class="btn primary" type="submit" id="b-trocar">Guardar PIN</button><button type="button" class="link" id="b-cancelar" hidden>Cancelar</button></div>
       <p id="msg-trocar" class="msg err" role="alert"></p>
     </form>
@@ -169,7 +175,7 @@ table.tab{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}
     <section id="p-percurso" class="panel" hidden></section>
     <section id="p-final" class="panel" hidden></section>
 
-    <p class="noprint" style="text-align:right"><button type="button" class="link" id="b-pin">Alterar PIN</button> · <button type="button" class="link" id="b-sair">Sair</button></p>
+    <p class="noprint" style="text-align:right"><button type="button" class="link" id="b-pin">Alterar PIN ou email</button> · <button type="button" class="link" id="b-sair">Sair</button></p>
   </div>
 </main>
 
@@ -201,6 +207,8 @@ const $=id=>document.getElementById(id);
 function el(tag,attrs,...kids){const n=document.createElement(tag);for(const k in attrs||{}){const v=attrs[k];if(v==null||v===false)continue;if(k==='class')n.className=v;else if(k==='text')n.textContent=v;else if(k.slice(0,2)==='on')n[k]=v;else n.setAttribute(k,v===true?'':v)}for(const c of kids.flat())if(c!=null&&c!==false)n.append(c);return n}
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const dt=d=>new Date(d+'T12:00:00');
+function mascara(e){e=String(e||'');const i=e.indexOf('@');return i<1?'':e.slice(0,Math.min(2,i))+'•••'+e.slice(i)}
+const EMAIL_RE=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const dataLonga=d=>{const s=dt(d).toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'});return s.charAt(0).toUpperCase()+s.slice(1)};
 const dataCurta=d=>dt(d).toLocaleDateString('pt-PT',{day:'2-digit',month:'2-digit',year:'numeric'});
 const erro=e=>(e&&e.message)||String(e);
@@ -231,13 +239,16 @@ const DEMO=(()=>{
   const ex=['Portas lógicas AND, OR e NOT no simulador','Tabelas de verdade de circuitos combinatórios','Simplificação com mapas de Karnaugh','Montagem de um circuito com o CI 7408','Teste do circuito com as quatro combinações','Descodificador de 7 segmentos','Detetor de maioria com três entradas','Revisão e correção do circuito do alarme'];
   const lv=[[1,1,2,null,null,null],[2,1,null,2,null,null],[2,2,null,null,2,null],[2,2,null,null,null,3],[3,2,3,null,null,null],[3,3,null,3,null,null],[3,3,null,null,3,null],[4,3,null,null,null,4]];
   let regs=ex.map((e,k)=>{const d=new Date();d.setDate(d.getDate()-(8-k)*4);return{data:iso(d),exercicio:e,niveis:lv[k],proximo:k===7?'Testar o circuito com todas as combinações antes de chamar o professor':(k===3?'Rever a pinagem do 7408 antes de montar':'')}});
-  let fin=null,pinDemo='1234',provisorio=true;
+  let fin=null,pinDemo='1234',provisorio=true,emailDemo='';
   const prof={niveis:[3,3,3,3,4,4],classificacao:14,comentario:'Boa evolução na verificação dos circuitos. Continua a justificar as escolhas que fazes.'};
   const chk=(c,p)=>{if(String(c).trim().toUpperCase()!=='A07'||String(p).trim()!==pinDemo)throw new Error('Código ou PIN incorretos. Na demonstração usa A07 e 1234.')};
   const dados=(c,p)=>{chk(c,p);return{hoje,registos:regs.slice().sort((a,b)=>a.data.localeCompare(b.data)),final:fin,professor:fin?prof:null}};
   return{
-    entrar(c,p){chk(c,p);return{codigo:'A07',nome:'Aluno de exemplo',turma:'1.º TEA',unidades:U,hoje,trocarPin:provisorio}},
-    alterarPin(c,p,n){chk(c,p);if(!/^[0-9]{4,6}$/.test(n))throw new Error('O PIN deve ter 4 a 6 algarismos.');if(/^(\d)\1+$/.test(n)||'0123456789'.includes(n)||'9876543210'.includes(n))throw new Error('Esse PIN é demasiado fácil. Escolhe outro.');if(n===p)throw new Error('Escolhe um PIN diferente do atual.');pinDemo=n;provisorio=false;return true},
+    entrar(c,p){chk(c,p);return{codigo:'A07',nome:'Aluno de exemplo',turma:'1.º TEA',unidades:U,hoje,trocarPin:provisorio,email:mascara(emailDemo)}},
+    alterarPin(c,p,n,e){chk(c,p);n=String(n||'').trim();e=String(e||'').trim().toLowerCase();
+      if(provisorio&&!n)throw new Error('Escolhe um PIN novo.');if(!n&&!e)throw new Error('Não há nada para alterar.');
+      if(n){if(!/^[0-9]{4,6}$/.test(n))throw new Error('O PIN deve ter 4 a 6 algarismos.');if(/^(\d)\1+$/.test(n)||'0123456789'.includes(n)||'9876543210'.includes(n))throw new Error('Esse PIN é demasiado fácil. Escolhe outro.');if(n===p)throw new Error('Escolhe um PIN diferente do atual.');pinDemo=n;provisorio=false}
+      if(e)emailDemo=e;return{email:mascara(emailDemo)}},
     recuperarPin(c){if(!String(c).trim())throw new Error('Escreve o teu código.');return 'Se o teu código tiver um email registado, vais receber um PIN provisório dentro de minutos. (Na demonstração não é enviado nenhum email.)'},
     dados,
     guardar(c,p,id,r){chk(c,p);regs=regs.filter(x=>x.data!==hoje);regs.push({data:hoje,exercicio:r.exercicio,niveis:r.niveis,proximo:r.proximo});return dados(c,p)},
@@ -272,21 +283,32 @@ async function abrir(){
 function mostrarTrocar(obrigatorio){
   S.trocaObrigatoria=obrigatorio;
   $('login').hidden=true;$('app').hidden=true;$('trocar').hidden=false;
-  $('trocar-tit').textContent=obrigatorio?'Escolhe o teu PIN':'Alterar o PIN';
-  $('trocar-txt').textContent=(obrigatorio?'O PIN que recebeste é provisório. ':'')+'Escolhe um PIN só teu, com 4 a 6 algarismos. Não uses o PIN do telemóvel nem do banco.';
-  $('b-cancelar').hidden=obrigatorio;$('pin1').value='';$('pin2').value='';$('msg-trocar').textContent='';$('pin1').focus();
+  $('trocar-tit').textContent=obrigatorio?'Escolhe o teu PIN':'Alterar PIN ou email';
+  $('trocar-txt').textContent=(obrigatorio?'O PIN que recebeste é provisório. Escolhe um PIN só teu, com 4 a 6 algarismos.':'Para mudar o PIN, escreve um novo com 4 a 6 algarismos; para o manter, deixa estes campos vazios.')+' Não uses o PIN do telemóvel nem do banco.';
+  const em=S.aluno&&S.aluno.email;
+  $('email-txt').textContent=em?'Email registado: '+em+'. Deixa vazio para o manter.':'Se te esqueceres do PIN, recebes um novo neste email. Escreve um email teu que consultes.';
+  $('b-cancelar').hidden=obrigatorio;['pin1','pin2','email1','email2'].forEach(id=>$(id).value='');$('msg-trocar').textContent='';$('pin1').focus();
 }
 async function trocarPin(){
-  const a=$('pin1').value.trim(),b=$('pin2').value.trim(),m=$('msg-trocar');
-  if(!/^[0-9]{4,6}$/.test(a)){m.textContent='O PIN deve ter 4 a 6 algarismos.';return}
-  if(a!==b){m.textContent='Os dois PIN não são iguais.';return}
+  const a=$('pin1').value.trim(),b=$('pin2').value.trim(),e1=$('email1').value.trim(),e2=$('email2').value.trim(),m=$('msg-trocar');
+  m.className='msg err';
+  if(S.trocaObrigatoria||a||b){
+    if(!/^[0-9]{4,6}$/.test(a)){m.textContent='O PIN deve ter 4 a 6 algarismos.';return}
+    if(a!==b){m.textContent='Os dois PIN não são iguais.';return}
+  }
+  if(e1||e2){
+    if(!EMAIL_RE.test(e1)){m.textContent='O email não parece válido.';return}
+    if(e1.toLowerCase()!==e2.toLowerCase()){m.textContent='Os dois emails não são iguais.';return}
+  }
+  if(!a&&!e1){m.textContent='Não há nada para alterar.';return}
   $('b-trocar').disabled=true;m.className='msg';m.textContent='A guardar…';
   try{
-    await api('alterarPin',S.sess.codigo,S.sess.pin,a);
-    S.sess.pin=a;if(S.lembrar)store.set(KEY,S.sess);
+    const r=await api('alterarPin',S.sess.codigo,S.sess.pin,a,e1);
+    if(a){S.sess.pin=a;if(S.lembrar)store.set(KEY,S.sess)}
+    if(r&&r.email!==undefined)S.aluno.email=r.email;
     if(S.trocaObrigatoria)await abrir();else{$('trocar').hidden=true;$('app').hidden=false;$('who').hidden=false}
-    $('carregar').textContent='PIN alterado ✓';
-  }catch(e){m.className='msg err';m.textContent=erro(e)}
+    $('carregar').textContent=(a&&e1?'PIN e email alterados':a?'PIN alterado':'Email alterado')+' ✓';
+  }catch(err){m.className='msg err';m.textContent=erro(err)}
   finally{$('b-trocar').disabled=false}
 }
 async function esqueci(){
@@ -412,12 +434,12 @@ function comparacao(){
     if(a&&b){if(a===b){r='Coincide';cl='eq'}else if(a>b){r='Avaliei-me acima';cl='up'}else{r='Avaliei-me abaixo';cl='down'}}
     return el('div',{class:'cmp'},el('div',{class:'between'},el('b',{text:k.nome}),el('span',{class:'badge '+cl,text:r})),
       el('div',{class:'cmp-v'},el('span',{},'Eu: ',el('b',{text:palavra(i,a)})),el('span',{},'Professor: ',el('b',{text:palavra(i,b)}))))});
-  const card=el('div',{class:'card compromisso'},el('h2',{text:'Expectativa e realidade'}),
+  const card=el('div',{class:'card compromisso'},el('h2',{text:'A minha avaliação e a do professor'}),
     el('p',{class:'hint',text:'O professor partilhou a avaliação dele. Compara-a com a tua.'}),
     linhas);
   if(p.classificacao!=null||(d.final&&d.final.espero!=null))card.append(el('div',{class:'grade'},
-    el('div',{},'Esperava',el('b',{text:d.final&&d.final.espero!=null?String(d.final.espero):'—'})),
-    el('div',{},'Classificação do professor',el('b',{text:p.classificacao!=null?String(p.classificacao):'—'}))));
+    el('div',{},'A classificação que eu esperava',el('b',{text:d.final&&d.final.espero!=null?String(d.final.espero):'—'})),
+    el('div',{},'A classificação do professor',el('b',{text:p.classificacao!=null?String(p.classificacao):'—'}))));
   if(p.comentario)card.append(el('p',{style:'margin-top:12px'},el('b',{text:'Comentário: '}),p.comentario));
   return card;
 }
