@@ -194,7 +194,7 @@ const CRIT=[
 const FREQ=['Raramente','Por vezes','Frequentemente','Consistentemente'].map(t=>[t,'']);
 const niveisDe=i=>CRIT[i].niveis||FREQ;
 const palavra=(i,l)=>l?niveisDe(i)[l-1][0]:'—';
-const KEY='techlab-aluno-v2';
+let KEY='techlab-aluno-v2';
 
 /* ---------- Utilitários ---------- */
 const $=id=>document.getElementById(id);
@@ -210,13 +210,16 @@ function medidor(l){return el('span',{class:'meter','aria-hidden':'true'},[1,2,3
 /* ---------- Ligação ao servidor (ou demonstração fora do Apps Script) ---------- */
 /* Endereço /exec da aplicação Apps Script. Vazio = modo de demonstração. */
 const API_URL='https://script.google.com/macros/s/AKfycbxMP8LwQSCBV0-qR8QI5hJpZZLWvh9NCR0FqucfpnHxBdvouY_9uHwqahqsz8hOakBK/exec';
-const MODO=(window.google&&google.script&&google.script.run)?'gas':(API_URL&&location.hash!=='#demo')?'api':'demo';
+/* Outro professor: ?app=<ID da implementação dele> usa a folha de cálculo dele. */
+const APP_ID=(()=>{try{const v=new URLSearchParams(location.search).get('app')||'';return /^[A-Za-z0-9_-]{20,}$/.test(v)?v:''}catch(e){return ''}})();
+const API=APP_ID?'https://script.google.com/macros/s/'+APP_ID+'/exec':API_URL;
+const MODO=(window.google&&google.script&&google.script.run)?'gas':(API&&location.hash!=='#demo')?'api':'demo';
 const LIVE=MODO!=='demo';
 async function api(fn,...args){
   if(MODO==='demo')return new Promise((res,rej)=>setTimeout(()=>{try{res(JSON.parse(JSON.stringify(DEMO[fn](...args))))}catch(e){rej(e)}},250));
   if(MODO==='gas')return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args));
   let r,j;
-  try{r=await fetch(API_URL,{method:'POST',body:JSON.stringify({fn,args}),redirect:'follow'})}
+  try{r=await fetch(API,{method:'POST',body:JSON.stringify({fn,args}),redirect:'follow'})}
   catch(e){throw new Error('Sem ligação ao servidor. Verifica a internet e tenta de novo.')}
   try{j=await r.json()}catch(e){throw new Error('O servidor não respondeu como esperado. Tenta de novo daqui a pouco.')}
   if(!j.ok)throw new Error(j.erro||'Erro desconhecido.');
@@ -242,6 +245,7 @@ const DEMO=(()=>{
   };
 })();
 
+if(APP_ID)KEY+='-'+APP_ID;
 /* ---------- Estado ---------- */
 const S={lembrar:false,trocaObrigatoria:false,sess:null,aluno:null,unidade:null,hoje:'',dados:null,sel:Array(6).fill(null),att:2,fsel:Array(6).fill(null),fd:null,tab:'hoje'};
 
