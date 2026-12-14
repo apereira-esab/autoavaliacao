@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A minha aula · TechLab</title>
+<style>
+:root{--bg:#f3f5ef;--ink:#19352e;--muted:#4f6b61;--line:#d3dfd7;--card:#fff;--brand:#175c4c;--soft:#e6f0eb;--l1:#e3efe9;--l2:#a6d0bf;--l3:#4e9b82;--l4:#175c4c;--warn-bg:#fff6e3;--warn:#6b4c16;--err:#a1301f}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:18px 14px 64px}
+header{border-top:5px solid var(--brand);padding-top:12px}
+.eyebrow{margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{margin:2px 0 4px;font-size:clamp(28px,6vw,40px);line-height:1.15}
+h2{font-size:20px;margin:0 0 4px;line-height:1.3}
+h3{font-size:17px;margin:0;line-height:1.3}
+.who{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;color:var(--muted);font-size:15px}
+.who select{width:auto;max-width:100%;padding:6px 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.hint{color:var(--muted);font-size:14px;margin:4px 0 10px}
+.q{margin:6px 0 0}
+.opc{font-weight:400;color:var(--muted);font-size:14px}
+label.field{display:block;font-weight:650;margin:12px 0 5px}
+input[type=text],input[type=password],input[type=number],textarea,select{width:100%;font:inherit;color:inherit;background:#fff;border:1px solid #9db3a9;border-radius:9px;padding:10px 11px}
+textarea{resize:vertical;min-height:70px}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #8cc2b0;outline-offset:1px}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{border:1px solid #9db3a9;background:#fff;border-radius:9px;padding:11px 18px;font-weight:650}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.link{border:0;background:none;color:var(--brand);text-decoration:underline;padding:4px;font-size:14px}
+.check{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:15px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+nav.tabs{display:flex;gap:6px;margin:14px 0 2px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+nav.tabs button{flex:1;border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 6px;font-weight:650;font-size:15px}
+nav.tabs button[aria-selected=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.between{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px}
+.status{display:inline-block;padding:4px 11px;border-radius:999px;font-size:14px;font-weight:650;background:var(--warn-bg);color:var(--warn)}
+.status.ok{background:var(--soft);color:var(--brand)}
+.notice{padding:10px 12px;border:1px solid #d9b77b;background:var(--warn-bg);color:var(--warn);border-radius:9px;font-size:15px}
+.crit-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.tag{display:block;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.05em;text-transform:uppercase}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opts.compact{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.opt{position:relative;display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:11px;padding:11px 12px;cursor:pointer;background:#fff;min-height:48px}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.opt.sel{border-color:var(--brand);background:var(--soft)}
+.opt:focus-within{outline:3px solid #8cc2b0;outline-offset:1px}
+.opt.dis{cursor:not-allowed;opacity:.6}
+.meter{display:flex;gap:3px;flex:none;margin-top:4px}
+.meter i{width:7px;height:17px;border-radius:2px;background:#e1e9e4}
+.meter i.on{background:var(--l3)}
+.opt.sel .meter i.on{background:var(--brand)}
+.opt b{display:block;line-height:1.3}
+.opt small{display:block;color:var(--muted);font-size:14px;line-height:1.35;margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.chip{border:1px solid #b9cbc2;background:#fff;border-radius:999px;padding:8px 13px;font-size:14px;font-weight:650}
+.chip[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.chip .sug{font-weight:500;font-size:12px;opacity:.85}
+.att{padding:12px 0;border-top:1px solid var(--line)}.att:first-of-type{border-top:0}
+.att p{margin:2px 0 8px;font-size:15px}
+.sugt{font-size:12px;font-weight:650;color:var(--brand);background:var(--soft);border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.seg label{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;border:1.5px solid var(--line);border-radius:9px;padding:6px 4px;font-size:14px;font-weight:650;cursor:pointer;background:#fff}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label.sel{background:var(--brand);border-color:var(--brand);color:#fff}
+.seg label:focus-within{outline:3px solid #8cc2b0;outline-offset:1px}
+.seg label.dis{cursor:not-allowed;opacity:.6}
+.msg{font-weight:650;color:var(--brand)}
+.msg.err{color:var(--err)}
+.row-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:14px}
+.compromisso{border-left:6px solid var(--l3)}
+.big{font-size:18px;font-weight:600;margin:4px 0 0}
+.track{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:baseline;padding:11px 0;border-top:1px solid var(--line)}
+.track:first-of-type{border-top:0}
+.track .now{font-weight:700;text-align:right}
+.track .now.none{font-weight:500;color:var(--muted);font-size:14px}
+.count{color:var(--muted);font-size:14px}
+.squares{display:flex;flex-wrap:wrap;gap:4px;grid-column:1/-1;min-height:4px}
+.squares span,.legend span{width:17px;height:17px;border-radius:4px;display:inline-block}
+.lv1{background:var(--l1);box-shadow:inset 0 0 0 1px #bcd6ca}.lv2{background:var(--l2)}.lv3{background:var(--l3)}.lv4{background:var(--l4)}
+.legend{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--muted);margin-top:10px}
+.reg{padding:12px 0;border-top:1px solid var(--line)}
+.reg:first-of-type{border-top:0}
+.reg p{margin:2px 0}
+.pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.pill{font-size:13px;background:var(--soft);border-radius:999px;padding:3px 9px}
+table.tab{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}
+.tab th,.tab td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.tab th{font-size:13px;color:var(--muted);font-weight:650}
+.cmp{padding:10px 0;border-top:1px solid var(--line)}.cmp:first-of-type{border-top:0}
+.cmp-v{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:15px;color:var(--muted);margin-top:2px}.cmp-v b{color:var(--ink)}
+.badge{font-size:13px;font-weight:650;border-radius:999px;padding:2px 9px;background:#eef2ef;color:var(--muted)}
+.badge.eq{background:var(--soft);color:var(--brand)}.badge.up{background:#fdf0d8;color:#7a4f0e}.badge.down{background:#e3eef8;color:#2a5680}
+.fcrit{padding:12px 0;border-top:1px solid var(--line)}
+.fcrit:first-of-type{border-top:0}
+.grade{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.grade div{flex:1 1 140px;background:var(--soft);border-radius:11px;padding:10px 12px}
+.grade b{display:block;font-size:26px;line-height:1.2}
+#demo{background:#fff1c9;border:1px solid #e2c36f;color:#5c4510;border-radius:9px;padding:9px 12px;font-size:14px;margin-top:12px}
+#carregar{color:var(--muted);font-size:14px}
+@media(max-width:520px){.seg{grid-template-columns:1fr 1fr}main{padding:12px 10px 56px}.card{padding:13px}.two{grid-template-columns:1fr}nav.tabs button{font-size:14px}}
+@media print{body{background:#fff}main{padding:0}nav,.noprint,#demo,.link,.btn,.chips{display:none!important}.seg label:not(.sel){display:none}.card{border:1px solid #bbb;break-inside:avoid}.opt:not(.sel){display:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">TechLab · Autoavaliação</p>
+    <h1>A minha aula</h1>
+    <div class="who" id="who" hidden></div>
+    <p id="demo" hidden>Modo de demonstração: nada é guardado. Entra com o código <b>A07</b> e o PIN <b>1234</b>.</p>
+  </header>
+
+  <section id="login" class="card" hidden>
+    <h2>Entrar</h2>
+    <p class="hint">Usa o código e o PIN que o professor te deu.</p>
+    <form id="f-login" novalidate>
+      <div class="two">
+        <div><label class="field" for="codigo">Código</label><input type="text" id="codigo" autocomplete="username" autocapitalize="characters" placeholder="Ex. A07"></div>
+        <div><label class="field" for="pin">PIN</label><input type="password" id="pin" inputmode="numeric" autocomplete="current-password" maxlength="8"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="lembrar" checked> Lembrar neste dispositivo (não uses em computadores partilhados)</label>
+      <div class="row-actions"><button class="btn primary" type="submit" id="b-entrar">Entrar</button><button type="button" class="link" id="b-esqueci">Esqueci-me do PIN</button></div>
+      <p id="msg-login" class="msg err" role="alert"></p>
+    </form>
+  </section>
+
+  <section id="trocar" class="card" hidden>
+    <h2 id="trocar-tit">Escolhe o teu PIN</h2>
+    <p class="hint" id="trocar-txt">O PIN que recebeste é provisório. Escolhe um PIN só teu, com 4 a 6 algarismos. Não uses o PIN do telemóvel nem do banco.</p>
+    <form id="f-trocar" novalidate>
+      <div class="two">
+        <div><label class="field" for="pin1">PIN novo</label><input type="password" id="pin1" inputmode="numeric" autocomplete="new-password" maxlength="6"></div>
+        <div><label class="field" for="pin2">Repete o PIN</label><input type="password" id="pin2" inputmode="numeric" autocomplete="new-password" maxlength="6"></div>
+      </div>
+      <div class="row-actions"><button class="btn primary" type="submit" id="b-trocar">Guardar PIN</button><button type="button" class="link" id="b-cancelar" hidden>Cancelar</button></div>
+      <p id="msg-trocar" class="msg err" role="alert"></p>
+    </form>
+  </section>
+
+  <div id="app" hidden>
+    <nav class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="hoje" aria-selected="true">Hoje</button>
+      <button type="button" role="tab" data-tab="percurso" aria-selected="false">O meu percurso</button>
+      <button type="button" role="tab" data-tab="final" aria-selected="false">Final</button>
+    </nav>
+    <p id="carregar" role="status"></p>
+
+    <section id="p-hoje" class="panel">
+      <div class="card">
+        <div class="between"><h2 id="hoje-data"></h2><span id="hoje-status" class="status"></span></div>
+        <p id="fechado" class="notice" hidden>Os registos diários desta unidade estão fechados.</p>
+        <label class="field" for="exercicio">Hoje trabalhei em…</label>
+        <input type="text" id="exercicio" maxlength="300" placeholder="Ex. Montagem e teste do circuito do alarme">
+        <p class="hint">Escreve a tarefa ou o exercício concreto em que te baseias para responder.</p>
+      </div>
+      <div id="crit-d1" class="card"></div>
+      <div id="crit-d2" class="card"></div>
+      <div id="crit-d3" class="card"></div>
+      <div class="card">
+        <label class="field" for="proximo" style="margin-top:0">Na próxima aula vou… <span class="opc">(opcional)</span></label>
+        <input type="text" id="proximo" maxlength="300" placeholder="Ex. Testar o circuito com as quatro combinações">
+        <div class="row-actions"><button class="btn primary" type="button" id="b-guardar">Guardar o registo de hoje</button><span id="msg-hoje" class="msg" role="status"></span></div>
+      </div>
+    </section>
+
+    <section id="p-percurso" class="panel" hidden></section>
+    <section id="p-final" class="panel" hidden></section>
+
+    <p class="noprint" style="text-align:right"><button type="button" class="link" id="b-pin">Alterar PIN</button> · <button type="button" class="link" id="b-sair">Sair</button></p>
+  </div>
+</main>
+
+<script>
+/* ---------- Critérios e níveis (o aluno vê palavras; os valores 6/10/14/18 ficam só na folha do professor) ---------- */
+const CRIT=[
+ {tag:'D1',nome:'Conhecimentos',pergunta:'Consigo explicar o que aprendi hoje?',niveis:[
+  ['Com erros','Ainda confundo conceitos ou cometo erros importantes.'],
+  ['Essencial','Sei o essencial, mas ainda me custa explicar porquê.'],
+  ['Justifico','Explico pelas minhas palavras e justifico a resposta.'],
+  ['Transfiro','Aplico o que sei a uma situação nova e justifico.']]},
+ {tag:'D2',nome:'Resolução de problemas',pergunta:'Como resolvi a tarefa de hoje?',niveis:[
+  ['Com erros','Tentei, mas o resultado tem erros que não detetei.'],
+  ['Resolvo o essencial','Cheguei ao resultado, com ajuda ou sem o verificar.'],
+  ['Verifico','Escolhi o procedimento, apliquei-o e verifiquei o resultado.'],
+  ['Adapto e justifico','Adaptei o procedimento a um caso novo e expliquei porquê.']]},
+ {tag:'D3',nome:'Autonomia',pergunta:'Organizo o trabalho e, quando peço ajuda, sei dizer qual é a dificuldade.'},
+ {tag:'D3',nome:'Participação',pergunta:'Contribuo com uma ideia, pergunta, demonstração ou registo.'},
+ {tag:'D3',nome:'Empenho',pergunta:'Quando encontro uma dificuldade, retomo a tarefa e revejo a solução.'},
+ {tag:'D3',nome:'Respeito',pergunta:'Escuto os colegas e cumpro as regras de trabalho e de utilização do material.'}
+];
+const FREQ=['Raramente','Por vezes','Frequentemente','Consistentemente'].map(t=>[t,'']);
+const niveisDe=i=>CRIT[i].niveis||FREQ;
+const palavra=(i,l)=>l?niveisDe(i)[l-1][0]:'—';
+const KEY='techlab-aluno-v2';
+
+/* ---------- Utilitários ---------- */
+const $=id=>document.getElementById(id);
+function el(tag,attrs,...kids){const n=document.createElement(tag);for(const k in attrs||{}){const v=attrs[k];if(v==null||v===false)continue;if(k==='class')n.className=v;else if(k==='text')n.textContent=v;else if(k.slice(0,2)==='on')n[k]=v;else n.setAttribute(k,v===true?'':v)}for(const c of kids.flat())if(c!=null&&c!==false)n.append(c);return n}
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const dt=d=>new Date(d+'T12:00:00');
+const dataLonga=d=>{const s=dt(d).toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'});return s.charAt(0).toUpperCase()+s.slice(1)};
+const dataCurta=d=>dt(d).toLocaleDateString('pt-PT',{day:'2-digit',month:'2-digit',year:'numeric'});
+const erro=e=>(e&&e.message)||String(e);
+function atual(i,regs){const v=regs.map(r=>r.niveis[i]).filter(x=>x!=null).slice(-3);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null}
+function medidor(l){return el('span',{class:'meter','aria-hidden':'true'},[1,2,3,4].map(k=>el('i',{class:k<=l?'on':''})))}
+
+/* ---------- Ligação ao servidor (ou demonstração fora do Apps Script) ---------- */
+/* Endereço /exec da aplicação Apps Script. Vazio = modo de demonstração. */
+const API_URL='https://script.google.com/macros/s/AKfycbxMP8LwQSCBV0-qR8QI5hJpZZLWvh9NCR0FqucfpnHxBdvouY_9uHwqahqsz8hOakBK/exec';
+const MODO=(window.google&&google.script&&google.script.run)?'gas':(API_URL&&location.hash!=='#demo')?'api':'demo';
+const LIVE=MODO!=='demo';
+async function api(fn,...args){
+  if(MODO==='demo')return new Promise((res,rej)=>setTimeout(()=>{try{res(JSON.parse(JSON.stringify(DEMO[fn](...args))))}catch(e){rej(e)}},250));
+  if(MODO==='gas')return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args));
+  let r,j;
+  try{r=await fetch(API_URL,{method:'POST',body:JSON.stringify({fn,args}),redirect:'follow'})}
+  catch(e){throw new Error('Sem ligação ao servidor. Verifica a internet e tenta de novo.')}
+  try{j=await r.json()}catch(e){throw new Error('O servidor não respondeu como esperado. Tenta de novo daqui a pouco.')}
+  if(!j.ok)throw new Error(j.erro||'Erro desconhecido.');
+  return j.dados;
+}
+const DEMO=(()=>{
+  const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),hoje=iso(new Date());
+  const U=[{id:'Sistemas Digitais||UFCD 6024 · Circuitos lógicos',disciplina:'Sistemas Digitais',unidade:'UFCD 6024 · Circuitos lógicos',aberta:true,final:true}];
+  const ex=['Portas lógicas AND, OR e NOT no simulador','Tabelas de verdade de circuitos combinatórios','Simplificação com mapas de Karnaugh','Montagem de um circuito com o CI 7408','Teste do circuito com as quatro combinações','Descodificador de 7 segmentos','Detetor de maioria com três entradas','Revisão e correção do circuito do alarme'];
+  const lv=[[1,1,2,null,null,null],[2,1,null,2,null,null],[2,2,null,null,2,null],[2,2,null,null,null,3],[3,2,3,null,null,null],[3,3,null,3,null,null],[3,3,null,null,3,null],[4,3,null,null,null,4]];
+  let regs=ex.map((e,k)=>{const d=new Date();d.setDate(d.getDate()-(8-k)*4);return{data:iso(d),exercicio:e,niveis:lv[k],proximo:k===7?'Testar o circuito com todas as combinações antes de chamar o professor':(k===3?'Rever a pinagem do 7408 antes de montar':'')}});
+  let fin=null,pinDemo='1234',provisorio=true;
+  const prof={niveis:[3,3,3,3,4,4],classificacao:14,comentario:'Boa evolução na verificação dos circuitos. Continua a justificar as escolhas que fazes.'};
+  const chk=(c,p)=>{if(String(c).trim().toUpperCase()!=='A07'||String(p).trim()!==pinDemo)throw new Error('Código ou PIN incorretos. Na demonstração usa A07 e 1234.')};
+  const dados=(c,p)=>{chk(c,p);return{hoje,registos:regs.slice().sort((a,b)=>a.data.localeCompare(b.data)),final:fin,professor:fin?prof:null}};
+  return{
+    entrar(c,p){chk(c,p);return{codigo:'A07',nome:'Aluno de exemplo',turma:'1.º TEA',unidades:U,hoje,trocarPin:provisorio}},
+    alterarPin(c,p,n){chk(c,p);if(!/^[0-9]{4,6}$/.test(n))throw new Error('O PIN deve ter 4 a 6 algarismos.');if(/^(\d)\1+$/.test(n)||'0123456789'.includes(n)||'9876543210'.includes(n))throw new Error('Esse PIN é demasiado fácil. Escolhe outro.');if(n===p)throw new Error('Escolhe um PIN diferente do atual.');pinDemo=n;provisorio=false;return true},
+    recuperarPin(c){if(!String(c).trim())throw new Error('Escreve o teu código.');return 'Se o teu código tiver um email registado, vais receber um PIN provisório dentro de minutos. (Na demonstração não é enviado nenhum email.)'},
+    dados,
+    guardar(c,p,id,r){chk(c,p);regs=regs.filter(x=>x.data!==hoje);regs.push({data:hoje,exercicio:r.exercicio,niveis:r.niveis,proximo:r.proximo});return dados(c,p)},
+    guardarFinal(c,p,id,f){chk(c,p);fin=Object.assign({},f,{entregue:hoje});return dados(c,p)}
+  };
+})();
+
+/* ---------- Estado ---------- */
+const S={lembrar:false,trocaObrigatoria:false,sess:null,aluno:null,unidade:null,hoje:'',dados:null,sel:Array(6).fill(null),att:2,fsel:Array(6).fill(null),fd:null,tab:'hoje'};
+
+/* ---------- Entrada ---------- */
+function mostrarLogin(m){$('app').hidden=true;$('who').hidden=true;$('trocar').hidden=true;$('login').hidden=false;$('msg-login').className='msg err';$('msg-login').textContent=m||''}
+async function entrar(codigo,pin,lembrar,auto){
+  $('b-entrar').disabled=true;$('msg-login').textContent=auto?'':'A verificar…';
+  try{
+    const r=await api('entrar',codigo,pin);
+    S.sess={codigo:r.codigo,pin:String(pin).trim()};S.aluno=r;S.hoje=r.hoje;S.lembrar=lembrar;
+    if(lembrar)store.set(KEY,S.sess);
+    if(r.trocarPin){mostrarTrocar(true);return}
+    await abrir();
+  }catch(e){if(auto)store.del(KEY);mostrarLogin(erro(e))}
+  finally{$('b-entrar').disabled=false}
+}
+async function abrir(){
+  const r=S.aluno;$('trocar').hidden=true;
+  if(!r.unidades.length){mostrarLogin('Não há nenhuma unidade aberta para a tua turma. Fala com o professor.');return}
+  const ult=store.get(KEY+'-u');S.unidade=r.unidades.find(u=>u.id===ult)||r.unidades[0];
+  $('login').hidden=true;$('app').hidden=false;
+  cabecalho();await carregar();
+}
+function mostrarTrocar(obrigatorio){
+  S.trocaObrigatoria=obrigatorio;
+  $('login').hidden=true;$('app').hidden=true;$('trocar').hidden=false;
+  $('trocar-tit').textContent=obrigatorio?'Escolhe o teu PIN':'Alterar o PIN';
+  $('trocar-txt').textContent=(obrigatorio?'O PIN que recebeste é provisório. ':'')+'Escolhe um PIN só teu, com 4 a 6 algarismos. Não uses o PIN do telemóvel nem do banco.';
+  $('b-cancelar').hidden=obrigatorio;$('pin1').value='';$('pin2').value='';$('msg-trocar').textContent='';$('pin1').focus();
+}
+async function trocarPin(){
+  const a=$('pin1').value.trim(),b=$('pin2').value.trim(),m=$('msg-trocar');
+  if(!/^[0-9]{4,6}$/.test(a)){m.textContent='O PIN deve ter 4 a 6 algarismos.';return}
+  if(a!==b){m.textContent='Os dois PIN não são iguais.';return}
+  $('b-trocar').disabled=true;m.className='msg';m.textContent='A guardar…';
+  try{
+    await api('alterarPin',S.sess.codigo,S.sess.pin,a);
+    S.sess.pin=a;if(S.lembrar)store.set(KEY,S.sess);
+    if(S.trocaObrigatoria)await abrir();else{$('trocar').hidden=true;$('app').hidden=false;$('who').hidden=false}
+    $('carregar').textContent='PIN alterado ✓';
+  }catch(e){m.className='msg err';m.textContent=erro(e)}
+  finally{$('b-trocar').disabled=false}
+}
+async function esqueci(){
+  const c=$('codigo').value.trim(),m=$('msg-login');
+  if(!c){m.className='msg err';m.textContent='Escreve primeiro o teu código e depois carrega em "Esqueci-me do PIN".';$('codigo').focus();return}
+  m.className='msg';m.textContent='A pedir…';
+  try{m.textContent=await api('recuperarPin',c)}catch(e){m.className='msg err';m.textContent=erro(e)}
+}
+function cabecalho(){
+  const a=S.aluno,w=$('who');w.hidden=false;
+  let u;
+  if(a.unidades.length>1){u=el('select',{'aria-label':'Unidade'},a.unidades.map(x=>el('option',{value:x.id,text:x.disciplina+' · '+x.unidade})));u.value=S.unidade.id;
+    u.onchange=()=>{S.unidade=a.unidades.find(x=>x.id===u.value);store.set(KEY+'-u',S.unidade.id);carregar()}}
+  else u=el('span',{text:S.unidade.disciplina+' · '+S.unidade.unidade});
+  w.replaceChildren(el('b',{text:a.nome}),el('span',{text:a.codigo+' · '+a.turma}),u);
+}
+async function carregar(){
+  $('carregar').textContent='A carregar…';
+  try{S.dados=await api('dados',S.sess.codigo,S.sess.pin,S.unidade.id);if(S.dados.hoje)S.hoje=S.dados.hoje;preencher();desenhar();$('carregar').textContent=''}
+  catch(e){$('carregar').textContent='Não foi possível carregar: '+erro(e)}
+}
+
+/* ---------- Hoje ---------- */
+function registoHoje(){return S.dados.registos.find(r=>r.data===S.hoje)}
+function preencher(){
+  const h=registoHoje();
+  S.sel=h?h.niveis.slice():Array(6).fill(null);
+  $('exercicio').value=h?h.exercicio:'';$('proximo').value=h?h.proximo:'';
+  const f=S.dados.final;
+  S.fsel=f?f.niveis.slice():CRIT.map((_,i)=>atual(i,S.dados.registos));
+  S.fd={aprendi:f?f.aprendi:'',custa:f?f.custa:'',vou:f?f.vou:'',espero:f&&f.espero!=null?String(f.espero):''};
+}
+function sugerida(){let best=2,bc=1e9;for(let j=2;j<6;j++){const c=S.dados.registos.filter(r=>r.niveis[j]!=null).length;if(c<bc){bc=c;best=j}}return best}
+function opcoes(i,pref,arr,depois,off,compact){
+  const g=el('div',{class:'opts'+(compact?' compact':''),role:'radiogroup','aria-label':CRIT[i].nome});
+  niveisDe(i).forEach(([t,d],k)=>{
+    const l=k+1,inp=el('input',{type:'radio',name:pref+i,value:String(l)});
+    inp.checked=arr[i]===l;inp.disabled=!!off;
+    inp.onchange=()=>{arr[i]=l;marcar(g);if(depois)depois()};
+    g.append(el('label',{class:'opt'+(off?' dis':'')},inp,medidor(l),el('span',{},el('b',{text:t}),d?el('small',{text:d}):null)));
+  });
+  marcar(g);return g;
+}
+function marcar(g){g.querySelectorAll('label').forEach(o=>o.classList.toggle('sel',o.querySelector('input').checked))}
+function cartao(i,host){
+  const off=!S.unidade.aberta;
+  host.replaceChildren(
+    el('div',{class:'crit-head'},el('div',{},el('span',{class:'tag',text:CRIT[i].tag}),el('h3',{text:CRIT[i].nome})),
+      off?null:el('button',{type:'button',class:'link',onclick:()=>{S.sel[i]=null;cartao(i,host)}},'Limpar')),
+    el('p',{class:'q',text:CRIT[i].pergunta}),
+    opcoes(i,'n',S.sel,null,off));
+}
+function segmentos(i,pref,arr,off){
+  const g=el('div',{class:'seg',role:'radiogroup','aria-label':CRIT[i].nome});
+  FREQ.forEach(([t],k)=>{const l=k+1,inp=el('input',{type:'radio',name:pref+i,value:String(l)});
+    inp.checked=arr[i]===l;inp.disabled=!!off;inp.onchange=()=>{arr[i]=l;marcar(g)};
+    g.append(el('label',{class:off?'dis':''},inp,t))});
+  marcar(g);return g;
+}
+function atitude(){
+  const host=$('crit-d3'),off=!S.unidade.aberta,sug=sugerida();
+  host.replaceChildren(
+    el('span',{class:'tag',text:'D3'}),el('h3',{text:'Atitudes de hoje'}),
+    el('p',{class:'hint',text:'Avalia as atitudes que tiveste oportunidade de mostrar hoje. Basta uma; a sugerida é a que tem menos registos.'}),
+    ...[2,3,4,5].map(j=>{const box=el('div',{class:'att'});
+      const fill=()=>box.replaceChildren(
+        el('div',{class:'crit-head'},el('b',{},CRIT[j].nome,j===sug?el('span',{class:'sugt',text:'sugerida'}):null),
+          off?null:el('button',{type:'button',class:'link',onclick:()=>{S.sel[j]=null;fill()}},'Limpar')),
+        el('p',{text:CRIT[j].pergunta}),segmentos(j,'n',S.sel,off));
+      fill();return box}));
+}
+function desenharHoje(){
+  const h=registoHoje(),off=!S.unidade.aberta,st=$('hoje-status');
+  $('hoje-data').textContent=dataLonga(S.hoje);
+  st.textContent=h?'Registo guardado · podes alterá-lo hoje':'Ainda não registaste esta aula';st.className='status'+(h?' ok':'');
+  $('fechado').hidden=!off;
+  ['exercicio','proximo','b-guardar'].forEach(id=>$(id).disabled=off);
+  $('b-guardar').textContent=h?'Atualizar o registo de hoje':'Guardar o registo de hoje';
+  cartao(0,$('crit-d1'));cartao(1,$('crit-d2'));atitude();
+}
+async function guardar(){
+  const m=$('msg-hoje'),ex=$('exercicio').value.trim();m.className='msg err';
+  if(ex.length<3){m.textContent='Escreve em que trabalhaste hoje.';$('exercicio').focus();return}
+  if(S.sel.every(v=>v==null)){m.textContent='Escolhe pelo menos um nível.';return}
+  $('b-guardar').disabled=true;m.className='msg';m.textContent='A guardar…';
+  try{
+    S.dados=await api('guardar',S.sess.codigo,S.sess.pin,S.unidade.id,{exercicio:ex,niveis:S.sel,proximo:$('proximo').value.trim()});
+    desenharHoje();desenharPercurso();if(!S.dados.final)S.fsel=CRIT.map((_,i)=>atual(i,S.dados.registos));desenharFinal();
+    m.className='msg';m.textContent='Guardado ✓';
+  }catch(e){m.className='msg err';m.textContent=erro(e)}
+  finally{$('b-guardar').disabled=!S.unidade.aberta}
+}
+
+/* ---------- O meu percurso ---------- */
+function legenda(){return el('div',{class:'legend','aria-hidden':'true'},'Nível mais baixo ',[1,2,3,4].map(l=>el('span',{class:'lv'+l})),' nível mais alto')}
+function desenharPercurso(){
+  const regs=S.dados.registos,host=$('p-percurso');host.replaceChildren();
+  const ult=regs.filter(r=>r.proximo).slice(-1)[0];
+  if(ult)host.append(el('div',{class:'card compromisso'},el('span',{class:'tag',text:'O meu último compromisso · '+dataCurta(ult.data)}),el('p',{class:'big',text:ult.proximo})));
+  const c=el('div',{class:'card'},el('h2',{text:'Onde estou'}),
+    el('p',{class:'hint',text:regs.length+(regs.length===1?' aula registada':' aulas registadas')+'. O nível atual tem em conta os teus 3 registos mais recentes em cada critério.'}));
+  CRIT.forEach((k,i)=>{
+    const vals=regs.filter(r=>r.niveis[i]!=null),a=atual(i,regs);
+    c.append(el('div',{class:'track'},
+      el('div',{},el('b',{text:k.nome}),el('span',{class:'count',text:' · '+vals.length+' reg.'})),
+      el('div',{class:'now'+(a?'':' none'),text:a?palavra(i,a):'Ainda sem registos'}),
+      el('div',{class:'squares'},vals.map(r=>el('span',{class:'lv'+r.niveis[i],title:dataCurta(r.data)+' · '+palavra(i,r.niveis[i])})))));
+  });
+  c.append(legenda());host.append(c);
+  const l=el('div',{class:'card'},el('h2',{text:'Os meus registos'}));
+  if(!regs.length)l.append(el('p',{class:'hint',text:'Ainda não tens registos nesta unidade.'}));
+  regs.slice().reverse().forEach(r=>l.append(el('div',{class:'reg'},
+    el('b',{text:dataLonga(r.data)}),el('p',{text:r.exercicio}),
+    el('div',{class:'pills'},r.niveis.map((n,i)=>n?el('span',{class:'pill'},CRIT[i].nome+': ',el('b',{text:palavra(i,n)})):null)),
+    r.proximo?el('p',{class:'hint',text:'Próximo passo: '+r.proximo}):null)));
+  host.append(l,el('div',{class:'row-actions noprint'},el('button',{type:'button',class:'btn',onclick:()=>window.print()},'Imprimir / guardar em PDF')));
+}
+
+/* ---------- Final ---------- */
+function comparacao(){
+  const d=S.dados,p=d.professor,eu=d.final?d.final.niveis:CRIT.map((_,i)=>atual(i,d.registos));
+  const linhas=CRIT.map((k,i)=>{const a=eu[i],b=p.niveis[i];let r='—',cl='';
+    if(a&&b){if(a===b){r='Coincide';cl='eq'}else if(a>b){r='Avaliei-me acima';cl='up'}else{r='Avaliei-me abaixo';cl='down'}}
+    return el('div',{class:'cmp'},el('div',{class:'between'},el('b',{text:k.nome}),el('span',{class:'badge '+cl,text:r})),
+      el('div',{class:'cmp-v'},el('span',{},'Eu: ',el('b',{text:palavra(i,a)})),el('span',{},'Professor: ',el('b',{text:palavra(i,b)}))))});
+  const card=el('div',{class:'card compromisso'},el('h2',{text:'Expectativa e realidade'}),
+    el('p',{class:'hint',text:'O professor partilhou a avaliação dele. Compara-a com a tua.'}),
+    linhas);
+  if(p.classificacao!=null||(d.final&&d.final.espero!=null))card.append(el('div',{class:'grade'},
+    el('div',{},'Esperava',el('b',{text:d.final&&d.final.espero!=null?String(d.final.espero):'—'})),
+    el('div',{},'Classificação do professor',el('b',{text:p.classificacao!=null?String(p.classificacao):'—'}))));
+  if(p.comentario)card.append(el('p',{style:'margin-top:12px'},el('b',{text:'Comentário: '}),p.comentario));
+  return card;
+}
+function desenharFinal(){
+  const host=$('p-final'),d=S.dados,u=S.unidade,regs=d.registos;host.replaceChildren();
+  if(!u.final&&!d.final){host.append(el('div',{class:'card'},el('h2',{text:'Autoavaliação final'}),
+    el('p',{text:'Esta etapa abre quando o professor a ativar, no fim da unidade.'}),
+    el('p',{class:'hint',text:'Até lá, regista as tuas aulas: os registos vão ser o ponto de partida desta autoavaliação.'})));return}
+  if(d.professor)host.append(comparacao());
+  const periodo=regs.length?regs.length+(regs.length===1?' aula registada':' aulas registadas')+', de '+dataCurta(regs[0].data)+' a '+dataCurta(regs[regs.length-1].data)+'.':'Ainda não há aulas registadas.';
+  host.append(el('div',{class:'card'},el('h2',{text:'Síntese dos meus registos'}),el('p',{class:'hint',text:periodo}),
+    el('table',{class:'tab'},el('thead',{},el('tr',{},['Critério','Registos','Os registos sugerem'].map(t=>el('th',{text:t})))),
+      el('tbody',{},CRIT.map((k,i)=>{const a=atual(i,regs);return el('tr',{},el('td',{text:k.nome}),el('td',{text:String(regs.filter(r=>r.niveis[i]!=null).length)}),el('td',{text:a?palavra(i,a):'—'}))})))));
+  const off=!u.final;
+  const fc=el('div',{class:'card'},el('div',{class:'between'},el('h2',{text:'A minha autoavaliação final'}),
+    d.final?el('span',{class:'status ok',text:'Entregue a '+dataCurta(d.final.entregue)}):el('span',{class:'status',text:'Por entregar'})),
+    el('p',{class:'hint',text:off?'A autoavaliação final está fechada.':'Parte do que os teus registos sugerem, mas decide tu: pensa na unidade inteira e não só nas últimas aulas.'}));
+  CRIT.forEach((k,i)=>{const a=atual(i,regs);
+    fc.append(el('div',{class:'fcrit'},el('span',{class:'tag',text:k.tag}),el('h3',{text:k.nome}),
+      el('p',{class:'hint',text:'Os registos sugerem: '+(a?palavra(i,a):'sem registos')}),i>1?segmentos(i,'f',S.fsel,off):opcoes(i,'f',S.fsel,null,off)))});
+  host.append(fc);
+  const campo=(id,rot,ph,ta)=>{const inp=el(ta?'textarea':'input',ta?{id,maxlength:'600',placeholder:ph}:{id,type:'number',min:'0',max:'20',step:'1',inputmode:'numeric',placeholder:ph,style:'max-width:140px'});
+    inp.value=S.fd[id.slice(2)]||'';inp.disabled=off;inp.oninput=()=>{S.fd[id.slice(2)]=inp.value};return[el('label',{class:'field',for:id},rot),inp]};
+  host.append(el('div',{class:'card'},el('h2',{text:'Reflexão'}),
+    campo('f-aprendi','O que aprendi melhor nesta unidade','Ex. Montar e testar circuitos combinatórios',true),
+    campo('f-custa',['O que ainda me custa ',el('span',{class:'opc',text:'(opcional)'})],'Ex. Simplificar com mapas de Karnaugh',true),
+    campo('f-vou','O que vou fazer para melhorar','Ex. Resolver os exercícios extra do KarnaughLab',true),
+    campo('f-espero',['Que classificação esperas ter? ',el('span',{class:'opc',text:'(0 a 20)'})],'Ex. 13',false),
+    el('div',{class:'row-actions'},
+      off?null:el('button',{type:'button',class:'btn primary',id:'b-final',onclick:entregarFinal},d.final?'Atualizar a autoavaliação final':'Entregar a autoavaliação final'),
+      el('button',{type:'button',class:'btn',onclick:()=>window.print()},'Imprimir / guardar em PDF'),
+      el('span',{id:'msg-final',class:'msg',role:'status'}))));
+}
+async function entregarFinal(){
+  const m=$('msg-final'),fd=S.fd;m.className='msg err';
+  if(S.fsel.some(v=>v==null)){m.textContent='Escolhe um nível em todos os critérios.';return}
+  if(!fd.aprendi.trim()||!fd.vou.trim()){m.textContent='Responde a "O que aprendi melhor" e a "O que vou fazer".';return}
+  const e=fd.espero.trim();
+  if(e!==''&&!(Number.isInteger(+e)&&+e>=0&&+e<=20)){m.textContent='A classificação deve ser um número inteiro de 0 a 20.';return}
+  $('b-final').disabled=true;m.className='msg';m.textContent='A entregar…';
+  try{
+    S.dados=await api('guardarFinal',S.sess.codigo,S.sess.pin,S.unidade.id,{niveis:S.fsel,aprendi:fd.aprendi.trim(),custa:fd.custa.trim(),vou:fd.vou.trim(),espero:e===''?null:+e});
+    desenharFinal();$('msg-final').textContent='Entregue ✓';
+  }catch(err){m.className='msg err';m.textContent=erro(err);$('b-final').disabled=false}
+}
+
+/* ---------- Separadores e arranque ---------- */
+function separador(t){S.tab=t;document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
+  ['hoje','percurso','final'].forEach(x=>$('p-'+x).hidden=x!==t);window.scrollTo(0,0)}
+function desenhar(){desenharHoje();desenharPercurso();desenharFinal()}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>separador(b.dataset.tab));
+$('f-login').onsubmit=e=>{e.preventDefault();const c=$('codigo').value,p=$('pin').value;if(!c.trim()||!p.trim()){$('msg-login').textContent='Indica o código e o PIN.';return}entrar(c,p,$('lembrar').checked,false)};
+$('b-guardar').onclick=guardar;
+$('b-esqueci').onclick=esqueci;
+$('b-pin').onclick=()=>mostrarTrocar(false);
+$('b-cancelar').onclick=()=>{$('trocar').hidden=true;$('app').hidden=false};
+$('f-trocar').onsubmit=e=>{e.preventDefault();trocarPin()};
+$('b-sair').onclick=()=>{store.del(KEY);S.sess=null;$('pin').value='';separador('hoje');mostrarLogin('')};
+if(!LIVE){$('demo').hidden=false;$('codigo').value='A07';$('pin').value='1234'}
+const guardado=store.get(KEY);
+if(guardado&&guardado.codigo)entrar(guardado.codigo,guardado.pin,true,true);else mostrarLogin('');
+</script>
+</body>
+</html>
