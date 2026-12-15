@@ -240,7 +240,7 @@ const DEMO=(()=>{
   const lv=[[1,1,2,null,null,null],[2,1,null,2,null,null],[2,2,null,null,2,null],[2,2,null,null,null,3],[3,2,3,null,null,null],[3,3,null,3,null,null],[3,3,null,null,3,null],[4,3,null,null,null,4]];
   let regs=ex.map((e,k)=>{const d=new Date();d.setDate(d.getDate()-(8-k)*4);return{data:iso(d),exercicio:e,niveis:lv[k],proximo:k===7?'Testar o circuito com todas as combinações antes de chamar o professor':(k===3?'Rever a pinagem do 7408 antes de montar':'')}});
   let fin=null,pinDemo='1234',provisorio=true,emailDemo='';
-  const prof={niveis:[3,3,3,3,4,4],classificacao:14,comentario:'Boa evolução na verificação dos circuitos. Continua a justificar as escolhas que fazes.'};
+  const prof={niveis:[3,3,3,3,4,4],valores:[14,13,12.5,14,16,18],classificacao:14,comentario:'Boa evolução na verificação dos circuitos. Continua a justificar as escolhas que fazes.'};
   const chk=(c,p)=>{if(String(c).trim().toUpperCase()!=='A07'||String(p).trim()!==pinDemo)throw new Error('Código ou PIN incorretos. Na demonstração usa A07 e 1234.')};
   const dados=(c,p)=>{chk(c,p);return{hoje,registos:regs.slice().sort((a,b)=>a.data.localeCompare(b.data)),final:fin,professor:fin?prof:null}};
   return{
@@ -432,8 +432,9 @@ function comparacao(){
   const d=S.dados,p=d.professor,eu=d.final?d.final.niveis:CRIT.map((_,i)=>atual(i,d.registos));
   const linhas=CRIT.map((k,i)=>{const a=eu[i],b=p.niveis[i];let r='—',cl='';
     if(a&&b){if(a===b){r='Coincide';cl='eq'}else if(a>b){r='Avaliei-me acima';cl='up'}else{r='Avaliei-me abaixo';cl='down'}}
+    const v=p.valores&&p.valores[i]!=null?' · '+Number(p.valores[i]).toLocaleString('pt-PT',{maximumFractionDigits:1}):'';
     return el('div',{class:'cmp'},el('div',{class:'between'},el('b',{text:k.nome}),el('span',{class:'badge '+cl,text:r})),
-      el('div',{class:'cmp-v'},el('span',{},'Eu: ',el('b',{text:palavra(i,a)})),el('span',{},'Professor: ',el('b',{text:palavra(i,b)}))))});
+      el('div',{class:'cmp-v'},el('span',{},'Eu: ',el('b',{text:palavra(i,a)})),el('span',{},'Professor: ',el('b',{text:palavra(i,b)+v}))))});
   const card=el('div',{class:'card compromisso'},el('h2',{text:'A minha avaliação e a do professor'}),
     el('p',{class:'hint',text:'O professor partilhou a avaliação dele. Compara-a com a tua.'}),
     linhas);
