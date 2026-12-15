@@ -440,7 +440,7 @@ function comparacao(){
     linhas);
   if(p.classificacao!=null||(d.final&&d.final.espero!=null))card.append(el('div',{class:'grade'},
     el('div',{},'A classificação que eu esperava',el('b',{text:d.final&&d.final.espero!=null?String(d.final.espero):'—'})),
-    el('div',{},'A classificação do professor',el('b',{text:p.classificacao!=null?String(p.classificacao):'—'}))));
+    el('div',{},'Classificação final',el('b',{text:p.classificacao!=null?String(p.classificacao):'—'}))));
   if(p.comentario)card.append(el('p',{style:'margin-top:12px'},el('b',{text:'Comentário: '}),p.comentario));
   return card;
 }
