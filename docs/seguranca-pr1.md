@@ -8,7 +8,7 @@ Fechar os três riscos classificados como altos:
 
 | Risco | Problema na versão anterior | Correção |
 |---|---|---|
-| Recuperação do PIN | Qualquer pessoa, só com o código de um aluno, apagava o PIN dele e punha um provisório de 4 algarismos. Ensaio real do professor, 17/12: o PIN antigo deixou de funcionar logo após o pedido. | `recuperarPin` sai da API e do código. O PIN é reposto pelo professor, como já se fazia: apagar D e F e usar «Gerar PIN em falta». |
+| Recuperação do PIN | Qualquer pessoa, só com o código de um aluno, apagava o PIN dele e punha um provisório de 4 algarismos. Ensaio real do professor, 17/12: o PIN antigo deixou de funcionar logo após o pedido. | `recuperarPin` sai da API e do código. O PIN é reposto pelo professor, como já se fazia: apagar D e F e usar «Gerar PIN em falta» (ver [guia-professor.md](guia-professor.md)). |
 | Limite de tentativas | Contava 5 falhas por código em 10 minutos, sem bloqueio entre pedidos em paralelo e sem limite diário. Um PIN de 4 algarismos podia receber até 720 tentativas por dia. | Cada pedido reserva uma tentativa antes de verificar o PIN, com `LockService`, e devolve-a se o PIN estiver certo. Limites por código: 5 falhas em 10 minutos e 10 falhas em 6 horas. Cada bloqueio fica registado com `console.warn`. «Gerar PIN em falta» desbloqueia o aluno. |
 | Cadeia «Lembrar» + e-mail | «Lembrar» vinha marcado. Num computador partilhado, outra pessoa entrava na conta, registava o seu e-mail e passava a receber os PIN de recuperação. | Deixa de haver e-mail e recuperação. «Lembrar» passa a vir desmarcado. Depois de «Sair», o nome do aluno anterior deixa de ficar visível. |
 
@@ -50,7 +50,21 @@ Fechar os três riscos classificados como altos:
 |---|---|
 | Testes automáticos com serviços Google simulados (`node --test`, Node 22) | 10/10 |
 | Ensaio da página em navegador (Chromium, modo de demonstração `#demo`, sem rede) | Confirmados: «Lembrar» desmarcado; sem e-mail nem «Esqueci-me»; PIN de 4 algarismos e PIN óbvios recusados; troca para 6 algarismos; nova entrada com o PIN novo; «Sair» esconde o nome; sem erros na consola. |
-| Ensaio real | **Por fazer.** O guião está na secção 6. |
+| Ensaio real | **OK, confirmado pelo professor a 17/12/2026**, com o registo de teste dele. O registo está abaixo. |
+
+**Registo do ensaio real (17/12/2026, comunicado pelo professor).** O professor não indicou o dispositivo nem o navegador.
+- Confirmado:
+  - não aparece «Esqueci-me do PIN»;
+  - «Lembrar» vem desmarcado;
+  - o PIN de 6 algarismos é obrigatório;
+  - 5 falhas bloqueiam a entrada durante 10 minutos, e o bloqueio desaparece sozinho;
+  - o PIN foi reposto apagando o PIN guardado (colunas D e F) e usando «Gerar PIN em falta».
+- **Decisão do professor:** a reposição do PIN fica assim, sem recuperação automática. O procedimento está em [guia-professor.md](guia-professor.md).
+- Não reportado neste ensaio:
+  - o aviso em Execuções (passo 10);
+  - os passos opcionais 12 e 13;
+  - o limite de 10 falhas em 6 horas, que só foi verificado com testes simulados;
+  - a limpeza da coluna E.
 
 ## 5. Publicação
 
