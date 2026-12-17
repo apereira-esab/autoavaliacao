@@ -26,7 +26,8 @@ function doGet() {
 
 /* ---------- API para a página alojada fora da Google (GitHub Pages) ---------- */
 
-const API_FUNCOES = {entrar: entrar, dados: dados, guardar: guardar, guardarFinal: guardarFinal, alterarPin: alterarPin, recuperarPin: recuperarPin};
+/* A recuperação do PIN por e-mail foi retirada: o PIN só é reposto pelo professor (apagar D e F e «Gerar PIN em falta»). */
+const API_FUNCOES = {entrar: entrar, dados: dados, guardar: guardar, guardarFinal: guardarFinal, alterarPin: alterarPin};
 
 function doPost(e) {
   let out;
@@ -92,9 +93,10 @@ function gerarPins() {
   for (let i = 1; i < v.length; i++) {
     if (txt_(v[i][0]) && !txt_(v[i][3]) && !txt_(v[i][5])) {
       let p;
-      do { p = String(1000 + Math.floor(Math.random() * 9000)); } while (usados.has(p));
+      do { p = pinAleatorio_(); } while (usados.has(p));
       usados.add(p);
       sh.getRange(i + 1, 4).setValue(p);
+      limparTentativas_(cod_(v[i][0]));
       n++;
     }
   }
@@ -224,7 +226,7 @@ function cartao_(cell, a, qr) {
   linha('Turma: ' + a.turma, 9, false, '#4f6b61');
   linha('Código: ' + a.codigo + '     PIN: ' + a.pin, 13, true);
   cell.appendImage(qr.copyBlob()).setWidth(100).setHeight(100);
-  linha('1. Lê o código QR (ou usa a ligação do Classroom).\n2. Entra com o código e o PIN.\n3. Escolhe um PIN só teu: a partir daí, o PIN deste cartão deixa de funcionar.', 8, false, '#4f6b61');
+  linha('1. Lê o código QR (ou usa a ligação do Classroom).\n2. Entra com o código e o PIN.\n3. Escolhe um PIN só teu, com 6 algarismos: a partir daí, o PIN deste cartão deixa de funcionar.\nSe te esqueceres do PIN, fala com o professor.', 8, false, '#4f6b61');
 }
 
 /* ---------- Fichas individuais em PDF ---------- */
@@ -394,17 +396,17 @@ function fmt_(n) { return String(n).replace('.', ','); }
 
 function entrar(codigo, pin) {
   const a = aluno_(codigo, pin);
-  return {codigo: a.codigo, nome: a.nome, turma: a.turma, unidades: unidades_(a.turma), hoje: hoje_(), trocarPin: a.provisorio, email: mascara_(a.email)};
+  return {codigo: a.codigo, nome: a.nome, turma: a.turma, unidades: unidades_(a.turma), hoje: hoje_(), trocarPin: a.trocarPin};
 }
 
 function dados(codigo, pin, id) {
-  const a = aluno_(codigo, pin);
+  const a = alunoComPinDefinitivo_(codigo, pin);
   unidade_(a.turma, id);
   return dados_(a, id);
 }
 
 function guardar(codigo, pin, id, reg) {
-  const a = aluno_(codigo, pin), u = unidade_(a.turma, id);
+  const a = alunoComPinDefinitivo_(codigo, pin), u = unidade_(a.turma, id);
   if (!u.aberta) throw new Error('Os registos diários desta unidade estão fechados.');
   reg = reg || {};
   const exercicio = seguro_(reg.exercicio, 300);
@@ -425,7 +427,7 @@ function guardar(codigo, pin, id, reg) {
 }
 
 function guardarFinal(codigo, pin, id, f) {
-  const a = aluno_(codigo, pin), u = unidade_(a.turma, id);
+  const a = alunoComPinDefinitivo_(codigo, pin), u = unidade_(a.turma, id);
   if (!u.final) throw new Error('A autoavaliação final desta unidade não está aberta.');
   f = f || {};
   const niveis = niveis_(f.niveis, true);
@@ -448,57 +450,89 @@ function guardarFinal(codigo, pin, id, f) {
   return dados_(a, id);
 }
 
-/** Altera o PIN e/ou o email. novo = '' mantém o PIN (exceto se ainda for provisório); email = '' mantém o email. */
+/**
+ * Altera o PIN. O PIN novo tem exatamente 6 algarismos e não pode ser óbvio.
+ * O 4.º argumento (email) existia na versão anterior: o email deixou de ser usado e é recusado.
+ */
 function alterarPin(codigo, pin, novo, email) {
   const a = aluno_(codigo, pin);
   novo = txt_(novo);
-  email = txt_(email).toLowerCase();
-  if (a.provisorio && !novo) throw new Error('Escolhe um PIN novo.');
-  if (!novo && !email) throw new Error('Não há nada para alterar.');
-  if (novo) {
-    if (!/^[0-9]{4,6}$/.test(novo)) throw new Error('O PIN deve ter 4 a 6 algarismos.');
-    if (/^(\d)\1+$/.test(novo) || '0123456789'.indexOf(novo) >= 0 || '9876543210'.indexOf(novo) >= 0) throw new Error('Esse PIN é demasiado fácil. Escolhe outro.');
-    if (novo === txt_(pin)) throw new Error('Escolhe um PIN diferente do atual.');
-  }
-  if (email && (email.length > 120 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))) throw new Error('O email não parece válido.');
-  const sh = folha_(F.alunos);
-  if (novo) {
+  if (txt_(email)) throw new Error('O email deixou de ser usado. Se te esqueceres do PIN, fala com o professor.');
+  if (!novo) throw new Error('Escolhe um PIN novo.');
+  if (!/^[0-9]{6}$/.test(novo)) throw new Error('O PIN deve ter 6 algarismos.');
+  if (pinFraco_(novo)) throw new Error('Esse PIN é demasiado fácil. Escolhe outro.');
+  if (novo === txt_(pin)) throw new Error('Escolhe um PIN diferente do atual.');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const sh = folha_(F.alunos);
     sh.getRange(a.linha, 4).setValue('');
     sh.getRange(a.linha, 6).setValue(hashPin_(a.codigo, novo));
-  }
-  if (email) sh.getRange(a.linha, 5).setValue(seguro_(email, 120));
-  SpreadsheetApp.flush();
-  return {email: mascara_(email || a.email)};
-}
-
-function recuperarPin(codigo) {
-  const c = cod_(codigo), resposta = 'Se o teu código tiver um email registado, vais receber um PIN provisório dentro de minutos. Vê também a pasta de spam.';
-  if (!c) throw new Error('Escreve o teu código.');
-  const cache = CacheService.getScriptCache(), k = 'recuperar_' + c;
-  if (cache.get(k)) return resposta;
-  cache.put(k, '1', 900);
-  const x = linhas_(F.alunos).find(function (x) { return cod_(x.r[0]) === c; });
-  const email = x ? txt_(x.r[4]) : '';
-  if (!x || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return resposta;
-  const novo = String(1000 + Math.floor(Math.random() * 9000));
-  const sh = folha_(F.alunos);
-  sh.getRange(x.linha, 4).setValue(novo);
-  sh.getRange(x.linha, 6).setValue('');
-  SpreadsheetApp.flush();
-  MailApp.sendEmail(email, 'TechLab · PIN provisório',
-    'Olá ' + (txt_(x.r[1]) || c) + ',\n\nO teu PIN provisório é: ' + novo +
-    '\n\nEntra com o código ' + c + ' e este PIN. Vais ter de escolher um PIN novo.\n' +
-    'Se não pediste este PIN, avisa o professor.\n\nTechLab · Autoavaliação');
-  return resposta;
+    SpreadsheetApp.flush();
+  } finally { lock.releaseLock(); }
+  return {ok: true};
 }
 
 /* ---------- Auxiliares ---------- */
 
-function mascara_(email) {
-  email = txt_(email);
-  const i = email.indexOf('@');
-  if (i < 1) return '';
-  return email.slice(0, Math.min(2, i)) + '•••' + email.slice(i);
+/** PIN de 6 algarismos (100000–999999) a partir de Utilities.getUuid(), mais imprevisível do que Math.random. */
+function pinAleatorio_() {
+  let p;
+  do {
+    const n = parseInt(Utilities.getUuid().replace(/-/g, '').slice(0, 12), 16);
+    p = String(100000 + n % 900000);
+  } while (pinFraco_(p));
+  return p;
+}
+
+const PINS_OBVIOS = ['112233', '123321', '102030', '147258', '159753', '147852', '258369', '123654', '010203'];
+
+/** PIN fáceis de adivinhar: algarismo repetido, sequência, pares ou trios repetidos e uma lista curta de padrões comuns. */
+function pinFraco_(p) {
+  p = txt_(p);
+  return /^(\d)\1+$/.test(p) || '01234567890'.indexOf(p) >= 0 || '09876543210'.indexOf(p) >= 0 ||
+    /^(\d\d)\1+$/.test(p) || /^(\d{3})\1$/.test(p) || PINS_OBVIOS.indexOf(p) >= 0;
+}
+
+/*
+ * Limite de tentativas por código: 5 falhas em 10 minutos e 10 falhas em 6 horas.
+ * Cada pedido reserva uma tentativa ANTES de verificar o PIN, sob bloqueio, para que pedidos em paralelo
+ * não ultrapassem o limite; se o PIN estiver certo, a reserva é devolvida.
+ */
+const LIMITES_TENTATIVAS = [
+  {chave: 'falhas_', max: 5, segundos: 600, msg: 'Demasiadas tentativas erradas. Espera 10 minutos.'},
+  {chave: 'falhas6h_', max: 10, segundos: 21600, msg: 'Demasiadas tentativas erradas. Fala com o professor.'}
+];
+
+function reservarTentativa_(c) {
+  const cache = CacheService.getScriptCache(), lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    LIMITES_TENTATIVAS.forEach(function (l) {
+      if (Number(cache.get(l.chave + c) || 0) >= l.max) throw new Error(l.msg);
+    });
+    LIMITES_TENTATIVAS.forEach(function (l) {
+      const n = Number(cache.get(l.chave + c) || 0) + 1;
+      cache.put(l.chave + c, String(n), l.segundos);
+      if (n === l.max) console.warn('TechLab: código ' + c + ' bloqueado por tentativas erradas (' + l.chave + ').');
+    });
+  } finally { lock.releaseLock(); }
+}
+
+function devolverTentativa_(c) {
+  const cache = CacheService.getScriptCache(), lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    LIMITES_TENTATIVAS.forEach(function (l) {
+      const n = Number(cache.get(l.chave + c) || 0) - 1;
+      if (n > 0) cache.put(l.chave + c, String(n), l.segundos); else cache.remove(l.chave + c);
+    });
+  } finally { lock.releaseLock(); }
+}
+
+/** Usado quando o professor repõe o PIN («Gerar PIN em falta»): o aluno deixa de estar bloqueado. */
+function limparTentativas_(c) {
+  CacheService.getScriptCache().removeAll(LIMITES_TENTATIVAS.map(function (l) { return l.chave + c; }));
 }
 
 function hashPin_(codigo, pin) {
@@ -527,16 +561,24 @@ function dados_(a, id) {
 function aluno_(codigo, pin) {
   const c = cod_(codigo), p = txt_(pin);
   if (!c || !p) throw new Error('Indica o código e o PIN.');
-  const cache = CacheService.getScriptCache(), k = 'falhas_' + c, falhas = Number(cache.get(k) || 0);
-  if (falhas >= 5) throw new Error('Demasiadas tentativas erradas. Espera 10 minutos.');
+  reservarTentativa_(c);
   const x = linhas_(F.alunos).find(function (x) {
     const r = x.r;
     if (cod_(r[0]) !== c) return false;
     return txt_(r[5]) ? txt_(r[5]) === hashPin_(c, p) : txt_(r[3]) !== '' && txt_(r[3]) === p;
   });
-  if (!x) { cache.put(k, String(falhas + 1), 600); throw new Error('Código ou PIN incorretos.'); }
-  cache.remove(k);
-  return {codigo: c, nome: txt_(x.r[1]), turma: txt_(x.r[2]), email: txt_(x.r[4]), linha: x.linha, provisorio: !txt_(x.r[5])};
+  if (!x) throw new Error('Código ou PIN incorretos.');
+  devolverTentativa_(c);
+  const provisorio = !txt_(x.r[5]);
+  /* PIN provisório ou com menos de 6 algarismos (versões anteriores aceitavam 4 a 6): o aluno tem de escolher um novo. */
+  return {codigo: c, nome: txt_(x.r[1]), turma: txt_(x.r[2]), linha: x.linha, provisorio: provisorio, trocarPin: provisorio || p.length < 6};
+}
+
+/** Para ler e gravar registos é preciso um PIN definitivo de 6 algarismos. */
+function alunoComPinDefinitivo_(codigo, pin) {
+  const a = aluno_(codigo, pin);
+  if (a.trocarPin) throw new Error('Escolhe primeiro um PIN novo, com 6 algarismos.');
+  return a;
 }
 
 function alunosTodos_() {
